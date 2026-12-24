@@ -103,17 +103,17 @@ Anyway, good references:
 - https://dbus.freedesktop.org/doc/dbus-specification.html#type-system
 
 ## get property
-There is multiple ways to request a property value through D-Bus.  
+There is the main way to get property value through D-Bus (`sd_bus_get_property`) and shorthands to help.  
 
 | function         | info        |
 | ---------------- | ----------- |
-| `sd_bus_get_property` |  |
-| `sd_bus_get_property_trivial` |  |
-| `sd_bus_get_property_string` |  |
-| `sd_bus_get_property_strv` |  |
+| `sd_bus_get_property` | Query for the property value |
+| `sd_bus_get_property_trivial` | Get the property value |
+| `sd_bus_get_property_string` | Get the string value  |
+| `sd_bus_get_property_strv` | Get the vector of strings |
 
-https://man7.org/linux/man-pages/man3/sd_bus_get_property.3.html
+If you decide to use the main function (`sd_bus_get_property`), you will have to read the message saying the expected type.  
 
-https://www.man7.org/linux/man-pages/man3/sd_bus_message_read.3.html  
-
-- `sd_bus_message_read`
+| function         | info        |
+| ---------------- | ----------- |
+| `sd_bus_message_read` | Read next field from message |

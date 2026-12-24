@@ -44,10 +44,20 @@ int main(void) {
 	}
 
 	int response;
-	
-	sd_bus_message_read(message, "i", &response);
-	printf("Age: %d\n", response);
+	result = sd_bus_message_read(message, "i", &response);
 
+	if (result < 0) {
+		printf("Failed to read property: %s\n", strerror(-result));
+		sd_bus_error_free(&error);
+		sd_bus_message_unref(message);
+		sd_bus_unref(bus);
+
+		return EXIT_FAILURE;
+	}
+	
+	printf("Age: %d\n", response);
+	sd_bus_error_free(&error);
+	sd_bus_message_unref(message);
 	sd_bus_unref(bus);
 	printf("Disconnect from D-Bus\n");
 
