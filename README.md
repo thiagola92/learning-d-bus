@@ -33,3 +33,5 @@ Remember to adapt to your OS and compiler.
 - https://dbus.freedesktop.org/doc/dbus-specification.html
 - https://www.freedesktop.org/software/systemd/man/latest/sd-bus.html
 - https://0pointer.net/blog/the-new-sd-bus-api-of-systemd.html
+- https://www.man7.org/linux/man-pages/man3/SD_BUS_VTABLE_START.3.html
+- https://man7.org/linux/man-pages/man3/sd_bus_get_property.3.html

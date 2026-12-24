@@ -7,10 +7,15 @@ Server:
 - Wait for requests: `sd_bus_wait`
 - Disconnect from D-Bus `sd_bus_unref`
 
+Client:  
+
+- Connect to user D-Bus: `sd_bus_open_user`
+- Disconnect from D-Bus `sd_bus_unref`
+
 ## connect
 There is many ways to connect to D-Bus:  
 
-| method           | info        |
+| function         | info        |
 | ---------------- | ----------- |
 | `sd_bus_open`    | Acquires a new bus connection |
 | `sd_bus_default` | Acquires the bus connection of this thread |
@@ -21,7 +26,7 @@ While `sd_bus_open` will always create a new object, which would make every conn
 
 Which bus will take (user bus or system bus), depends of how the program were invoked. If you know which bus you want to take, you can make it clear with:  
 
-| method           | info        |
+| function         | info        |
 | ---------------- | ----------- |
 | `sd_bus_open_user` | `sd_bus_open` but return an user bus |
 | `sd_bus_open_system` | `sd_bus_open` but return a system bus |
@@ -30,7 +35,7 @@ Which bus will take (user bus or system bus), depends of how the program were in
 
 There is functions that let you include a description:  
 
-| method           | info        |
+| function         | info        |
 | ---------------- | ----------- |
 | `sd_bus_open_with_description` | `sd_bus_open` but with description parameter |
 | `sd_bus_open_user_with_description` | `sd_bus_open_user` but with description parameter |
@@ -40,7 +45,7 @@ Note that there is no option for `sd_bus_default` with description. This descrip
 
 There is options to connect to another machine (computer/virtual machine/container):  
 
-| method           | info        |
+| function         | info        |
 | ---------------- | ----------- |
 | `sd_bus_open_system_remote`    | `sd_bus_open_system` but connect to a remote machine system bus |
 | `sd_bus_open_system_machine` | `sd_bus_open_system` but connect to the local machine system bus |
@@ -51,7 +56,7 @@ While `sd_bus_open_system_remote` use `ssh` to connect to an remote machine, the
 ## disconnect
 There is no disconnect function, it disconnect itself when no other object reference it. We are talking about C so you have to control the reference counting yourself:  
 
-| method           | info        |
+| function         | info        |
 | ---------------- | ----------- |
 | `sd_bus_ref`     | Increase reference counting |
 | `sd_bus_unref`   | Decrease reference counting |
@@ -63,14 +68,14 @@ But we still have to decrease when is not being used anymore, so we call `sd_bus
 ## register
 Once you have connection to the bus, you can register your service and this can be sync/async:  
 
-| method           | info        |
+| function         | info        |
 | ---------------- | ----------- |
 | `sd_bus_request_name`       | Register service |
 | `sd_bus_request_name_async` | Register service asynchronously |
 
 And you can unregister at any moment with:  
 
-| method           | info        |
+| function         | info        |
 | ---------------- | ----------- |
 | `sd_bus_release_name`       | Unregister service |
 | `sd_bus_release_name_async` | Unregister service asynchronously |
@@ -85,7 +90,7 @@ int message_handler(sd_bus_message *m, void *userdata, sd_bus_error *ret_error) 
 
 ## process
 
-| method           | info        |
+| function         | info        |
 | ---------------- | ----------- |
 | `sd_bus_process` | Processing one queued message |
 | `sd_bus_wait`    | Wait for messages |

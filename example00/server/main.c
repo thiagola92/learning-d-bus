@@ -14,7 +14,7 @@ int main(void) {
 	result = sd_bus_open_user(&bus);
 
 	if (result < 0) {
-		printf("Failed to connect to D-Bus: %s\n", strerror(result));
+		printf("Failed to connect to D-Bus: %s\n", strerror(-result));
 		sd_bus_unref(bus);
 
 		return EXIT_FAILURE;
@@ -25,7 +25,7 @@ int main(void) {
 	result = sd_bus_request_name(bus, SERVICE_NAME, 0);
 
 	if (result < 0) {
-		printf("Failed to request name: %s\n", strerror(result));
+		printf("Failed to request name: %s\n", strerror(-result));
 		sd_bus_unref(bus);
 
 		return EXIT_FAILURE;
@@ -38,7 +38,7 @@ int main(void) {
 		result = sd_bus_process(bus, NULL);
 
 		if (result < 0) {
-			printf("Failed to process a request: %s\n", strerror(result));
+			printf("Failed to process a request: %s\n", strerror(-result));
 			break;
 		}
 
@@ -49,7 +49,7 @@ int main(void) {
 		result = sd_bus_wait(bus, -1);
 
 		if (result < 0) {
-			printf("Failed to wait a request: %s\n", strerror(result));
+			printf("Failed to wait a request: %s\n", strerror(-result));
 			break;
 		}
 	}

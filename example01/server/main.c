@@ -9,7 +9,7 @@ const char* SERVICE_NAME = "com.thiagola92";
 const char* OBJECT_PATH = "/Manager";
 const char* INTERFACE_NAME = "Manager.Listener";
 
-static const sd_bus_vtable virtual_table[] = {
+const sd_bus_vtable virtual_table[] = {
 	SD_BUS_VTABLE_START(0),
 	SD_BUS_VTABLE_END,
 };
@@ -22,7 +22,7 @@ int main(void) {
 	result = sd_bus_open_user(&bus);
 
 	if (result < 0) {
-		printf("Failed to connect to D-Bus: %s\n", strerror(result));
+		printf("Failed to connect to D-Bus: %s\n", strerror(-result));
 		sd_bus_slot_unref(slot);
 		sd_bus_unref(bus);
 
@@ -36,7 +36,7 @@ int main(void) {
 	result = sd_bus_add_object_vtable(bus, &slot, OBJECT_PATH, INTERFACE_NAME, virtual_table, NULL);
 
 	if (result < 0) {
-		printf("Failed to add object: %s\n", strerror(result));
+		printf("Failed to add object: %s\n", strerror(-result));
 		sd_bus_slot_unref(slot);
 		sd_bus_unref(bus);
 
@@ -46,7 +46,7 @@ int main(void) {
 	printf("Setted virtual table\n");
 
 	if (result < 0) {
-		printf("Failed to request name: %s\n", strerror(result));
+		printf("Failed to request name: %s\n", strerror(-result));
 		sd_bus_slot_unref(slot);
 		sd_bus_unref(bus);
 
@@ -60,7 +60,7 @@ int main(void) {
 		result = sd_bus_process(bus, NULL);
 
 		if (result < 0) {
-			printf("Failed to process a request: %s\n", strerror(result));
+			printf("Failed to process a request: %s\n", strerror(-result));
 			break;
 		}
 
@@ -71,7 +71,7 @@ int main(void) {
 		result = sd_bus_wait(bus, -1);
 
 		if (result < 0) {
-			printf("Failed to wait a request: %s\n", strerror(result));
+			printf("Failed to wait a request: %s\n", strerror(-result));
 			break;
 		}
 	}
