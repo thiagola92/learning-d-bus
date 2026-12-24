@@ -1,0 +1,61 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <systemd/sd-bus-protocol.h>
+#include <systemd/sd-bus-vtable.h>
+#include <systemd/sd-bus.h>
+
+const char* SERVICE_NAME = "com.thiagola92";
+
+int main(void) {
+	sd_bus* bus = NULL;
+	int result = 0;
+	
+	result = sd_bus_open_user(&bus);
+
+	if (result < 0) {
+		printf("Failed to connect to D-Bus: %s\n", strerror(result));
+		sd_bus_unref(bus);
+
+		return EXIT_FAILURE;
+	}
+
+	printf("Connected to D-Bus\n");
+
+	result = sd_bus_request_name(bus, SERVICE_NAME, 0);
+
+	if (result < 0) {
+		printf("Failed to request name: %s\n", strerror(result));
+		sd_bus_unref(bus);
+
+		return EXIT_FAILURE;
+	}
+
+	printf("Service name registered\n");
+
+	// Loop forever.
+	for (;;) {
+		result = sd_bus_process(bus, NULL);
+
+		if (result < 0) {
+			printf("Failed to process a request: %s\n", strerror(result));
+			break;
+		}
+
+		if (result > 0) {
+			continue;
+		}
+
+		result = sd_bus_wait(bus, -1);
+
+		if (result < 0) {
+			printf("Failed to wait a request: %s\n", strerror(result));
+			break;
+		}
+	}
+
+	sd_bus_unref(bus);
+	printf("Disconnect from D-Bus\n");
+
+	return result < 0 ? EXIT_FAILURE : EXIT_SUCCESS;
+}
