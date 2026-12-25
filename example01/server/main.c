@@ -23,7 +23,6 @@ int main(void) {
 
 	if (result < 0) {
 		printf("Failed to connect to D-Bus: %s\n", strerror(-result));
-		sd_bus_slot_unref(slot);
 		sd_bus_unref(bus);
 
 		return EXIT_FAILURE;
@@ -32,6 +31,13 @@ int main(void) {
 	printf("Connected to D-Bus\n");
 
 	result = sd_bus_request_name(bus, SERVICE_NAME, 0);
+
+	if (result < 0) {
+		printf("Failed to request name: %s\n", strerror(-result));
+		sd_bus_unref(bus);
+
+		return EXIT_FAILURE;
+	}
 
 	result = sd_bus_add_object_vtable(bus, &slot, OBJECT_PATH, INTERFACE_NAME, virtual_table, NULL);
 
