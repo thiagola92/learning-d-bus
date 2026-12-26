@@ -89,6 +89,8 @@ int main(void) {
 		return EXIT_FAILURE;
 	}
 
+	printf("Age updated\n");
+
 	age = get_service_age(bus, &result, &error, message);
 
 	if (result < 0) {
