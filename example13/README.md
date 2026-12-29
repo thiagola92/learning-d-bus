@@ -17,6 +17,3 @@ Creating a signal is simple but we needed to add somethings so we can test it la
 
 ## client signal
 Listening to a signal is nothing more than giving a function to be called when the signal happen. Of course, we maitain the method call so we can trigger ourselfs.
-
-## ending
-I think that we got over most of the subjects! We can always explore more variation of the signal/method but the main point was made. Have a great day!
