@@ -4,19 +4,19 @@
 #include <systemd/sd-bus.h>
 
 // Macro so we can check if the line is ok.
-#define IS_OK(fun, ret)                                              \
-	result = fun;                                                  \
+#define IS_OK(fun, ret)                                          \
+	result = fun;                                                \
 	if (result < 0) {                                            \
 		printf("This line is failing: %s\n", strerror(-result)); \
-		return ret;                                     	         \
+		return ret;                                     	     \
 	}
 
 // Macro so we can check if the line is fine.
-#define IS_FINE(fun, ret)                                        \
-	result = fun;                                              \
+#define IS_FINE(fun, ret)                                    \
+	result = fun;                                            \
 	if (result < 0) {                                        \
 		printf("This line is failing: %s\n", error.message); \
-		return ret;                                            \
+		return ret;                                          \
 	}
 
 const char* SERVICE_NAME = "org.freedesktop.portal.Desktop";
@@ -119,7 +119,7 @@ int main(void) {
 		REG_INTERFACE,
 		"Register",
 		&error,
-		&message,
+		&reply,
 		"sa{sv}",
 		"com.thiagola92",
 		NULL
