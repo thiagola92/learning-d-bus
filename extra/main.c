@@ -26,42 +26,16 @@ const char* REG_INTERFACE = "org.freedesktop.host.portal.Registry";
 const char* REQ_INTERFACE = "org.freedesktop.portal.Request";
 const char* TOKEN_NAME = "token_name";
 
-static sd_bus* bus = NULL;
 static int result = 0;
+static int can_quit = 0;
+static sd_bus* bus = NULL;
 static sd_bus_error error = SD_BUS_ERROR_NULL;
 
 static int _on_list_shortcuts_response(sd_bus_message* m, void* u, sd_bus_error* e) {
-	uint32_t r = -1;
-	char* p = NULL;
+	// Print the whole reply.
+	sd_bus_message_dump(m, stdout, 0);
 	
-	IS_OK(sd_bus_message_read(m, "u", &r), 0);
-	printf("List shortcuts response result: %d\n", r);
-	IS_OK(sd_bus_message_enter_container(m, 'a', "{sv}"), 0); // Enter dictionary.
-
-	for (;;) {
-		char* k = NULL;
-		char* v = NULL;
-		
-		IS_OK(sd_bus_message_enter_container(m, 'e', "sv"), 0); // Enter dictionary entry.
-		IS_OK(sd_bus_message_read(m, "s", &k), 0);
-
-		IS_OK(sd_bus_message_enter_container(m, 'a', "(sa{sv})"), 0); // Enter array.
-		IS_OK(sd_bus_message_enter_container(m, 'r', "sa{sv}"), 0); // Enter struct.
-		IS_OK(sd_bus_message_exit_container(m), 0); // Leave array.
-		
-		IS_OK(sd_bus_message_enter_container(m, 'v', "s"), 0); // Enter variant.
-		IS_OK(sd_bus_message_read(m, "s", &v), 0);
-		IS_OK(sd_bus_message_exit_container(m), 0); // Leave variant.
-		IS_OK(sd_bus_message_exit_container(m), 0); // Leave dictionary entry.
-
-		if (strcmp(k, "session_handle") == 0) {
-			p = strdup(v);
-			printf("Session: %s\n", p);
-			break;
-		}
-	}
-	
-	IS_OK(sd_bus_message_exit_container(m), 0); // Leave dictionary.
+	can_quit = 1;
 
 	return 0;
 }
@@ -77,8 +51,6 @@ static int list_shortcuts(char* p) {
 	IS_OK(sd_bus_message_close_container(m), 0);
 	IS_FINE(sd_bus_call(bus, m, 0, &error, &r), 0);
 	printf("Shortcuts list requested\n");
-
-	// TODO: get response by listen to signal response from Request again...
 
 	char* o = NULL;
 	
@@ -202,7 +174,7 @@ int main(void) {
 	printf("Subscribed to responses\n");
 
 	// Infinity loop.
-	for (;;) {
+	while (can_quit == 0) {
 		result = sd_bus_wait(bus, 1000);
 		result = sd_bus_process(bus, NULL);
 	}
