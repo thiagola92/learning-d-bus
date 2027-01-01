@@ -8,7 +8,7 @@
 	result = fun;                                                \
 	if (result < 0) {                                            \
 		printf("This line is failing: %s\n", strerror(-result)); \
-		return ret;                                     	     \
+		return ret;                                              \
 	}
 
 // Macro so we can check if the line is fine.
@@ -34,7 +34,7 @@ static sd_bus_error error = SD_BUS_ERROR_NULL;
 static int _on_list_shortcuts_response(sd_bus_message* m, void* u, sd_bus_error* e) {
 	// Print the whole reply.
 	sd_bus_message_dump(m, stdout, 0);
-	
+
 	can_quit = 1;
 
 	return 0;
@@ -53,19 +53,10 @@ static int list_shortcuts(char* p) {
 	printf("Shortcuts list requested\n");
 
 	char* o = NULL;
-	
+
 	IS_OK(sd_bus_message_read(r, "o", &o), EXIT_FAILURE);
 	printf("Object path: %s\n", o);
-	IS_OK(sd_bus_match_signal(
-		bus,
-		&s,
-		SERVICE_NAME,
-		o,
-		REQ_INTERFACE,
-		"Response",
-		_on_list_shortcuts_response,
-		NULL
-	), EXIT_FAILURE);
+	IS_OK(sd_bus_match_signal(bus, &s, SERVICE_NAME, o, REQ_INTERFACE, "Response", _on_list_shortcuts_response, NULL), EXIT_FAILURE);
 
 	printf("Subscribed to list shortcuts responses\n");
 
@@ -75,7 +66,7 @@ static int list_shortcuts(char* p) {
 static int _on_create_session_response(sd_bus_message* m, void* u, sd_bus_error* e) {
 	uint32_t r = -1;
 	char* p = NULL;
-	
+
 	IS_OK(sd_bus_message_read(m, "u", &r), 0);
 	printf("Response result: %d\n", r);
 	IS_OK(sd_bus_message_enter_container(m, 'a', "{sv}"), 0); // Enter dictionary.
@@ -83,7 +74,7 @@ static int _on_create_session_response(sd_bus_message* m, void* u, sd_bus_error*
 	for (;;) {
 		char* k = NULL;
 		char* v = NULL;
-		
+
 		IS_OK(sd_bus_message_enter_container(m, 'e', "sv"), 0); // Enter dictionary entry.
 		IS_OK(sd_bus_message_read(m, "s", &k), 0);
 		IS_OK(sd_bus_message_enter_container(m, 'v', "s"), 0); // Enter variant.
@@ -97,9 +88,9 @@ static int _on_create_session_response(sd_bus_message* m, void* u, sd_bus_error*
 			break;
 		}
 	}
-	
+
 	IS_OK(sd_bus_message_exit_container(m), 0); // Leave dictionary.
-	
+
 	return list_shortcuts(p);
 }
 
@@ -107,45 +98,37 @@ int main(void) {
 	sd_bus_slot* slot = NULL;
 	sd_bus_message* message = NULL;
 	sd_bus_message* reply = NULL;
-	
+
 	IS_OK(sd_bus_open_user(&bus), EXIT_FAILURE);
 
 	printf("Connected to D-Bus\n");
 
-	IS_OK(sd_bus_call_method(
-		bus,
-		SERVICE_NAME,
-		OBJECT_PATH,
-		REG_INTERFACE,
-		"Register",
-		&error,
-		&reply,
-		"sa{sv}",
-		"com.thiagola92",
-		NULL
-	), EXIT_FAILURE);
+	IS_OK(sd_bus_call_method(bus, SERVICE_NAME, OBJECT_PATH, REG_INTERFACE, "Register", &error, &reply, "sa{sv}", "com.thiagola92", NULL), EXIT_FAILURE);
 
 	printf("Registered to XDG Desktop Portal\n");
 
 	// I already showed you this way of calling methods.
-	IS_FINE(sd_bus_call_method(
-		bus,
-		SERVICE_NAME,
-		OBJECT_PATH,
-		GI_INTERFACE,
-		"CreateSession",
-		&error,
-		&reply,
-		"a{sv}",
-		2,						// How many entries the dictionary has.
-		"handle_token",			// Key
-		"s",					// Variant type (required to inform the type before the value)
-		TOKEN_NAME,				// Value
-		"session_handle_token",	// Key
-		"s",					// Variant type
-		TOKEN_NAME				// Value
-	), EXIT_FAILURE);
-	
+	IS_FINE(
+		sd_bus_call_method(
+			bus,
+			SERVICE_NAME,
+			OBJECT_PATH,
+			GI_INTERFACE,
+			"CreateSession",
+			&error,
+			&reply,
+			"a{sv}",
+			2, // How many entries the dictionary has.
+			"handle_token", // Key
+			"s", // Variant type (required to inform the type before the value)
+			TOKEN_NAME, // Value
+			"session_handle_token", // Key
+			"s", // Variant type
+			TOKEN_NAME // Value
+		),
+		EXIT_FAILURE
+	);
+
 	// But you could also construct little by little and call it.
 	// IS_OK(sd_bus_message_new_method_call(bus, &message, SERVICE_NAME, OBJECT_PATH, GI_INTERFACE, "CreateSession"), EXIT_FAILURE);
 	// IS_OK(sd_bus_message_open_container(message, 'a', "{sv}"), EXIT_FAILURE); // It will count how many entries you inserted.
@@ -153,23 +136,14 @@ int main(void) {
 	// IS_OK(sd_bus_message_append(message, "{sv}", "session_handle_token", "s", TOKEN_NAME), EXIT_FAILURE);
 	// IS_OK(sd_bus_message_close_container(message), EXIT_FAILURE);
 	// IS_FINE(sd_bus_call(bus, message, 0, &error, &reply), EXIT_FAILURE);
-	
+
 	printf("Session requested\n");
 
 	char* object_path = NULL;
-	
+
 	IS_OK(sd_bus_message_read(reply, "o", &object_path), EXIT_FAILURE);
 	printf("Session: %s\n", object_path);
-	IS_OK(sd_bus_match_signal(
-		bus,
-		&slot,
-		SERVICE_NAME,
-		object_path,
-		REQ_INTERFACE,
-		"Response",
-		_on_create_session_response,
-		NULL
-	), EXIT_FAILURE);
+	IS_OK(sd_bus_match_signal(bus, &slot, SERVICE_NAME, object_path, REQ_INTERFACE, "Response", _on_create_session_response, NULL), EXIT_FAILURE);
 
 	printf("Subscribed to responses\n");
 
